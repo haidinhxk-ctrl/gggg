@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Đề Ôn Tập Thi Học Phần 2 (Phần 3) - GDQP & AN</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --card-hover: #263449;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --primary: #4f46e5;
+    --primary-hover: #4338ca;
+    --correct-bg: rgba(16, 185, 129, 0.18);
+    --correct-border: #10b981;
+    --wrong-bg: rgba(239, 68, 68, 0.18);
+    --wrong-border: #ef4444;
+    --border: #334155;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+  body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 20px; }
+  .container { width: 100%; max-width: 820px; }
+  header { text-align: center; margin-bottom: 20px; }
+  header h1 { font-size: 1.5rem; margin-bottom: 6px; color: #e2e8f0; }
+  header p { color: var(--muted); font-size: 0.95rem; }
+  .controls { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; background: var(--card); padding: 12px 16px; border-radius: 12px; border: 1px solid var(--border); margin-bottom: 16px; }
+  .mode-tabs { display: flex; gap: 8px; }
+  .tab-btn { background: transparent; color: var(--muted); border: 1px solid var(--border); padding: 6px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; transition: 0.2s; }
+  .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .stats { display: flex; gap: 14px; font-size: 0.9rem; font-weight: 600; }
+  .stat-correct { color: #34d399; }
+  .stat-wrong { color: #f87171; }
+  .action-btns { display: flex; gap: 8px; }
+  .btn-sm { background: #334155; color: #f8fafc; border: none; padding: 6px 12px; border-radius: 8px; cursor: pointer; font-size: 0.85rem; transition: 0.2s; }
+  .btn-sm:hover { background: #475569; }
+  .progress-bar { width: 100%; height: 6px; background: var(--border); border-radius: 99px; overflow: hidden; margin-bottom: 20px; }
+  .progress-fill { height: 100%; background: var(--primary); width: 0%; transition: width 0.3s ease; }
+  
+  /* Quiz Card Mode */
+  .quiz-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 28px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); }
+  .q-meta { display: flex; justify-content: space-between; color: var(--muted); font-size: 0.85rem; margin-bottom: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+  .q-text { font-size: 1.18rem; line-height: 1.55; font-weight: 600; margin-bottom: 22px; }
+  .options { display: flex; flex-direction: column; gap: 12px; }
+  .opt-btn { text-align: left; background: #0f172a; color: var(--text); border: 2px solid var(--border); padding: 14px 18px; border-radius: 12px; font-size: 1rem; line-height: 1.45; cursor: pointer; transition: all 0.18s ease; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .opt-btn:hover:not(:disabled) { border-color: var(--primary); background: var(--card-hover); }
+  .opt-btn:disabled { cursor: default; }
+  .opt-btn.correct { background: var(--correct-bg); border-color: var(--correct-border); color: #ecfdf5; }
+  .opt-btn.wrong { background: var(--wrong-bg); border-color: var(--wrong-border); color: #fef2f2; }
+  .badge { font-size: 0.8rem; font-weight: 700; padding: 3px 8px; border-radius: 6px; white-space: nowrap; }
+  .badge-correct { background: #10b981; color: #064e3b; }
+  .badge-wrong { background: #ef4444; color: #fff; }
+  .feedback { margin-top: 18px; padding: 12px 16px; border-radius: 10px; font-weight: 600; display: none; }
+  .feedback.show { display: block; }
+  .feedback.ok { background: var(--correct-bg); color: #34d399; border: 1px solid var(--correct-border); }
+  .feedback.err { background: var(--wrong-bg); color: #f87171; border: 1px solid var(--wrong-border); }
+  .nav-row { display: flex; justify-content: space-between; align-items: center; margin-top: 22px; gap: 10px; }
+  .nav-btn { background: var(--primary); color: #fff; border: none; padding: 10px 20px; border-radius: 10px; font-weight: 600; cursor: pointer; font-size: 0.95rem; }
+  .nav-btn:hover { background: var(--primary-hover); }
+  .nav-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .jump-select { background: #0f172a; color: var(--text); border: 1px solid var(--border); padding: 9px 12px; border-radius: 10px; font-size: 0.9rem; }
+
+  /* List All Mode */
+  .list-container { display: none; flex-direction: column; gap: 18px; }
+  .list-container.active { display: flex; }
+  .quiz-card.hidden { display: none; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>Đề Ôn Tập Thi Học Phần 2 (Phần 3) - GDQP & AN</h1>
+    <p>Chuyên đề: An ninh phi truyền thống (Tiếp theo và hết)</p>
+  </header>
+
+  <div class="controls">
+    <div class="mode-tabs">
+      <button class="tab-btn active" id="tabSingle" onclick="setMode('single')">Từng câu (Quizlet)</button>
+      <button class="tab-btn" id="tabAll" onclick="setMode('all')">Danh sách tất cả</button>
+    </div>
+    <div class="stats">
+      <span class="stat-correct">Đúng: <span id="scoreRight">0</span></span>
+      <span class="stat-wrong">Sai: <span id="scoreWrong">0</span></span>
+      <span>Đã làm: <span id="scoreDone">0</span>/<span id="totalQ">0</span></span>
+    </div>
+    <div class="action-btns">
+      <button class="btn-sm" onclick="shuffleQuestions()">Trộn câu</button>
+      <button class="btn-sm" onclick="resetQuiz()">Làm lại</button>
+    </div>
+  </div>
+
+  <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+
+  <!-- Single Card View -->
+  <div class="quiz-card" id="singleView">
+    <div class="q-meta">
+      <span id="qCounter">Câu 1 / 10</span>
+      <span id="qStatus">Chưa trả lời</span>
+    </div>
+    <div class="q-text" id="qText"></div>
+    <div class="options" id="optContainer"></div>
+    <div class="feedback" id="feedbackBox"></div>
+    <div class="nav-row">
+      <button class="nav-btn" id="prevBtn" onclick="prevQ()">← Câu trước</button>
+      <select class="jump-select" id="jumpSelect" onchange="jumpTo(this.value)"></select>
+      <button class="nav-btn" id="nextBtn" onclick="nextQ()">Câu tiếp →</button>
+    </div>
+  </div>
+
+  <!-- All Questions List View -->
+  <div class="list-container" id="allView"></div>
+</div>
+
+<script>
+const RAW_DATA = [{"q": "Câu 78: Đâu là một trong những đặc điểm của an ninh phi truyền thống (ANPTT)?", "opts": ["A) Sự phụ thuộc và tác động qua lại lẫn nhau của các nước trên các lĩnh vực như kinh tế, tài chính, tiền tệ, mậu dịch, đầu tư, thông tin", "B) Các mối đe dọa ANPTT đa dạng về nguồn gốc, có quá trình tích lũy tiềm tàng", "C) Tội phạm có tổ chức xuyên quốc gia hoạt động phức tạp, khó đấu tranh, đặc biệt là tội phạm ma túy", "D) Sự biến đổi cục diện quốc tế sau chiến tranh lạnh bản chất là hướng đến quan hệ giữa các quốc gia"], "ans": 1}, {"q": "Câu 79: Đâu là bối cảnh làm nảy sinh an ninh phi truyền thống (ANPTT)?", "opts": ["A) Sự biến đổi cục diện quốc tế sau chiến tranh lạnh.", "B) Mối đe dọa ANPTT đe dọa an ninh khu vực, an ninh quốc tế.", "C) Nhắc đến ANPTT không thể không nhắc đến mối đe dọa ANPTT", "D) Các mối đe dọa ANPTT đa dạng về nguồn gốc, có quá trình tích lũy tiềm tàng."], "ans": 0}, {"q": "Câu 80: Đâu là bối cảnh làm nảy sinh an ninh phi truyền thống (ANPTT)?", "opts": ["A) Các mối đe dọa ANPTT đa dạng về nguồn gốc, tích lũy tiềm tàng.", "B) Các mối đe dọa ANPTT có quan hệ, tác động, ảnh hưởng lẫn nhau và với các mối đe dọa an ninh truyền thống.", "C) Quá trình toàn cầu hóa diễn ra trên phạm vi rộng, tốc độ nhanh.", "D) Mối đe dọa ANPTT đe dọa an ninh khu vực, an ninh quốc tế."], "ans": 2}, {"q": "Câu 81: Đâu là bối cảnh làm nảy sinh an ninh phi truyền thống (ANPTT)?", "opts": ["A) Các mối đe dọa ANPTT có quan hệ, tác động, ảnh hưởng lẫn nhau và với các mối đe dọa an ninh truyền thống.", "B) Các mối đe dọa ANPTT có quan hệ, tác động, ảnh hưởng lẫn nhau", "C) Các mối đe dọa ANPTT đa dạng về nguồn gốc.", "D) Khoa học và công nghệ phát triển."], "ans": 3}, {"q": "Câu 82: Đâu là bối cảnh làm nảy sinh an ninh phi truyền thống (ANPTT)?", "opts": ["A) Các quốc gia tập trung nguồn lực phát triển kinh tế - xã hội và khoa học – công nghệ phát triển.", "B) Các mối đe dọa ANPTT có quan hệ, tác động, ảnh hưởng lẫn nhau và với các mối đe dọa an ninh truyền thống.", "C) Các mối đe dọa ANPTT đa dạng về nguồn gốc, có quá trình tích lũy tiềm tàng.", "D) Các quốc gia tăng cường đầu tư phát triển khoa học công nghệ, hình thành các lực lượng tác chiến mới."], "ans": 0}, {"q": "Câu 83: An ninh phi truyền thống có mấy đặc điểm?", "opts": ["A) 4", "B) 5", "C) 6", "D) 7"], "ans": 1}, {"q": "Câu 84: Có mấy bối cảnh làm nảy sinh an ninh phi truyền thống?", "opts": ["A) 4", "B) 5", "C) 6", "D) 7"], "ans": 0}, {"q": "Câu 85: An ninh phi truyền thống bao gồm mấy nội dung cơ bản?", "opts": ["A) 7", "B) 8", "C) 9", "D) 10"], "ans": 2}, {"q": "Câu 86: Một trong những nội dung an ninh phi truyền thống?", "opts": ["A) Biến đổi khí hậu", "B) Biến đổi thời tiết", "C) Biến đổi địa hình", "D) Biến đổi môi trường"], "ans": 0}, {"q": "Câu 87: Một trong những nội dung an ninh phi truyền thống?", "opts": ["A) An ninh kế toán", "B) Biến đổi thời tiết", "C) An ninh tài chính tiền tệ", "D) Biến đổi môi trường"], "ans": 2}, {"q": "Câu 88: Một trong những nội dung an ninh phi truyền thống?", "opts": ["A) An ninh năng lượng", "B) Biến đổi thời tiết", "C) Biến đổi địa hình", "D) Biến đổi môi trường"], "ans": 0}, {"q": "Câu 89: Một trong những nội dung an ninh phi truyền thống?", "opts": ["A) Biến đổi địa hình", "B) Biến đổi thời tiết", "C) An ninh môi trường", "D) Biến đổi môi trường"], "ans": 2}, {"q": "Câu 90: Một trong những nội dung an ninh phi truyền thống?", "opts": ["A) An ninh thủy điện", "B) Biến đổi thời tiết", "C) An ninh đập nước", "D) An ninh nguồn nước"], "ans": 3}, {"q": "Câu 91: Một trong những nội dung an ninh phi truyền thống?", "opts": ["A) Biến đổi địa hình", "B) An ninh thông tin", "C) An ninh kế toán", "D) An ninh thủy điện"], "ans": 1}, {"q": "Câu 92: Một trong những nội dung an ninh phi truyền thống?", "opts": ["A) Vấn đề tôn giáo", "B) An ninh thủy điện", "C) An ninh tin tức", "D) An ninh kế toán"], "ans": 0}, {"q": "Câu 93: Một trong những nội dung an ninh phi truyền thống?", "opts": ["A) An ninh tin tức", "B) Chủ nghĩa cực đoan", "C) An ninh mạng", "D) Vấn đề dân tộc"], "ans": 3}, {"q": "Câu 94: Một trong những nội dung an ninh phi truyền thống?", "opts": ["A) Chủ nghĩa khủng bố", "B) Biến đổi thời tiết", "C) An ninh kế toán", "D) An ninh mạng"], "ans": 0}, {"q": "Câu 95: Có mấy giải pháp để đấu tranh phòng chống các mối đe dọa an ninh phi truyền thống ở Việt Nam?", "opts": ["A) 4", "B) 5", "C) 6", "D) 7"], "ans": 1}, {"q": "Câu 96: Thuật ngữ an ninh phi truyền thống được chính thức đề cập từ Đại hội mấy của Đảng Cộng sản Việt Nam?", "opts": ["A) Đại hội VIII", "B) Đại hội IX", "C) Đại hội X", "D) Đại hội XI"], "ans": 3}, {"q": "Câu 97: Sinh viên có trách nhiệm gì trong đấu tranh phòng, chống các mối đe dọa an ninh phi truyền thống ở Việt Nam hiện nay?", "opts": ["A) Các đối tượng phản động người Việt tăng cường các hoạt động chống phá.", "B) Nhận thức sâu sắc về an ninh phi truyền thống và những tác động của nó đến mọi mặt của đời sống xã hội.", "C) Các thế lực thù địch, đối tượng phản động thường lợi dụng các vấn đề tôn giáo để chống phá cách mạng Việt Nam", "D) Việt Nam hiện đang nằm trong nhóm các quốc gia thiếu nước"], "ans": 1}];
+let questions = RAW_DATA.map((item, idx) => ({ ...item, id: idx, userChoice: null }));
+let currentIndex = 0;
+let mode = 'single';
+
+function updateStats() {
+  let right = 0, wrong = 0, done = 0;
+  questions.forEach(q => {
+    if (q.userChoice !== null) {
+      done++;
+      if (q.userChoice === q.ans) right++;
+      else wrong++;
+    }
+  });
+  document.getElementById('scoreRight').textContent = right;
+  document.getElementById('scoreWrong').textContent = wrong;
+  document.getElementById('scoreDone').textContent = done;
+  document.getElementById('totalQ').textContent = questions.length;
+  document.getElementById('progressFill').style.width = ((done / questions.length) * 100) + '%';
+}
+
+function renderJumpSelect() {
+  const sel = document.getElementById('jumpSelect');
+  sel.innerHTML = '';
+  questions.forEach((q, i) => {
+    const opt = document.createElement('option');
+    opt.value = i;
+    let mark = '';
+    if (q.userChoice !== null) mark = q.userChoice === q.ans ? ' ✓' : ' ✗';
+    opt.textContent = `Câu ${i + 1}${mark}`;
+    if (i === currentIndex) opt.selected = true;
+    sel.appendChild(opt);
+  });
+}
+
+function renderSingle() {
+  const q = questions[currentIndex];
+  document.getElementById('qCounter').textContent = `Câu ${currentIndex + 1} / ${questions.length}`;
+  const statusEl = document.getElementById('qStatus');
+  if (q.userChoice === null) {
+    statusEl.textContent = 'Chưa trả lời';
+    statusEl.style.color = '#94a3b8';
+  } else if (q.userChoice === q.ans) {
+    statusEl.textContent = '✓ Chính xác';
+    statusEl.style.color = '#34d399';
+  } else {
+    statusEl.textContent = '✗ Sai rồi';
+    statusEl.style.color = '#f87171';
+  }
+
+  document.getElementById('qText').textContent = q.q;
+  const optContainer = document.getElementById('optContainer');
+  optContainer.innerHTML = '';
+
+  const fb = document.getElementById('feedbackBox');
+  fb.className = 'feedback';
+  fb.textContent = '';
+
+  q.opts.forEach((optText, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn';
+    const spanText = document.createElement('span');
+    spanText.textContent = optText;
+    btn.appendChild(spanText);
+
+    if (q.userChoice !== null) {
+      btn.disabled = true;
+      if (idx === q.ans) {
+        btn.classList.add('correct');
+        const b = document.createElement('span');
+        b.className = 'badge badge-correct';
+        b.textContent = 'Đáp án đúng';
+        btn.appendChild(b);
+      } else if (idx === q.userChoice) {
+        btn.classList.add('wrong');
+        const b = document.createElement('span');
+        b.className = 'badge badge-wrong';
+        b.textContent = 'Bạn chọn (Sai)';
+        btn.appendChild(b);
+      }
+    } else {
+      btn.onclick = () => selectOption(currentIndex, idx);
+    }
+    optContainer.appendChild(btn);
+  });
+
+  if (q.userChoice !== null) {
+    fb.classList.add('show');
+    if (q.userChoice === q.ans) {
+      fb.classList.add('ok');
+      fb.textContent = 'Chính xác! Bạn đã chọn đúng đáp án.';
+    } else {
+      fb.classList.add('err');
+      fb.textContent = `Sai rồi! Đáp án đúng là: ${q.opts[q.ans]}`;
+    }
+  }
+
+  document.getElementById('prevBtn').disabled = currentIndex === 0;
+  document.getElementById('nextBtn').disabled = currentIndex === questions.length - 1;
+  renderJumpSelect();
+  updateStats();
+}
+
+function renderAll() {
+  const allView = document.getElementById('allView');
+  allView.innerHTML = '';
+  questions.forEach((q, qIdx) => {
+    const card = document.createElement('div');
+    card.className = 'quiz-card';
+    card.id = `card-${qIdx}`;
+
+    const meta = document.createElement('div');
+    meta.className = 'q-meta';
+    meta.innerHTML = `<span>Thẻ ${qIdx + 1} / ${questions.length}</span><span>${q.userChoice === null ? 'Chưa chọn' : (q.userChoice === q.ans ? '✓ Đúng' : '✗ Sai')}</span>`;
+    card.appendChild(meta);
+
+    const qText = document.createElement('div');
+    qText.className = 'q-text';
+    qText.textContent = q.q;
+    card.appendChild(qText);
+
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'options';
+
+    q.opts.forEach((optText, oIdx) => {
+      const btn = document.createElement('button');
+      btn.className = 'opt-btn';
+      const s = document.createElement('span');
+      s.textContent = optText;
+      btn.appendChild(s);
+
+      if (q.userChoice !== null) {
+        btn.disabled = true;
+        if (oIdx === q.ans) {
+          btn.classList.add('correct');
+          const b = document.createElement('span');
+          b.className = 'badge badge-correct';
+          b.textContent = 'Đúng';
+          btn.appendChild(b);
+        } else if (oIdx === q.userChoice) {
+          btn.classList.add('wrong');
+          const b = document.createElement('span');
+          b.className = 'badge badge-wrong';
+          b.textContent = 'Sai';
+          btn.appendChild(b);
+        }
+      } else {
+        btn.onclick = () => {
+          selectOption(qIdx, oIdx);
+        };
+      }
+      optsDiv.appendChild(btn);
+    });
+
+    card.appendChild(optsDiv);
+    allView.appendChild(card);
+  });
+  updateStats();
+}
+
+function selectOption(qIdx, optIdx) {
+  questions[qIdx].userChoice = optIdx;
+  if (mode === 'single') {
+    renderSingle();
+  } else {
+    renderAll();
+  }
+}
+
+function prevQ() {
+  if (currentIndex > 0) { currentIndex--; renderSingle(); }
+}
+
+function nextQ() {
+  if (currentIndex < questions.length - 1) { currentIndex++; renderSingle(); }
+}
+
+function jumpTo(idx) {
+  currentIndex = parseInt(idx, 10);
+  renderSingle();
+}
+
+function setMode(newMode) {
+  mode = newMode;
+  document.getElementById('tabSingle').classList.toggle('active', mode === 'single');
+  document.getElementById('tabAll').classList.toggle('active', mode === 'all');
+  if (mode === 'single') {
+    document.getElementById('singleView').classList.remove('hidden');
+    document.getElementById('allView').classList.remove('active');
+    renderSingle();
+  } else {
+    document.getElementById('singleView').classList.add('hidden');
+    document.getElementById('allView').classList.add('active');
+    renderAll();
+  }
+}
+
+function shuffleQuestions() {
+  for (let i = questions.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [questions[i], questions[j]] = [questions[j], questions[i]];
+  }
+  currentIndex = 0;
+  if (mode === 'single') renderSingle();
+  else renderAll();
+}
+
+function resetQuiz() {
+  questions.forEach(q => q.userChoice = null);
+  currentIndex = 0;
+  if (mode === 'single') renderSingle();
+  else renderAll();
+}
+
+document.addEventListener('keydown', (e) => {
+  if (mode !== 'single') return;
+  if (e.key === 'ArrowRight') nextQ();
+  if (e.key === 'ArrowLeft') prevQ();
+});
+
+renderSingle();
+</script>
+</body>
+</html>
